@@ -46,6 +46,25 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - **视觉模型 = `deepseek-flash`**（官方唯一视觉模型；deepseek-v4-pro 无视觉、
   deepseek-v4-flash-vision-exp 已下线、deepseek-v41-flash 不在 subagent 白名单）
   → workflow 工具里 `agent(prompt, { provider: 'deepseek-official', model: 'deepseek-flash' })`
+- **2026-11 FeMoco 项目新增经验（均实测）**：
+  - **bcdp 浏览器截图滚动错位坑**：主题 `html{scroll-behavior:smooth}` 会让 `window.scrollTo` 变成动画滚动，
+    `bcdp_screenshot` 截在动画中间 → 顶部大片空白、sticky header 悬在画面中段（QA agent 报"截图管线错位"）。
+    解法：先 `document.documentElement.style.scrollBehavior='auto'`（必要时 `history.scrollRestoration='manual'`）
+    再滚、`bcdp_wait duration 500` 再截；怀疑时用 bcdp_js 读 `window.scrollY` 验证。空白图诊断：非白像素计数。
+  - **暗色模式模拟（CDP Emulation.setEmulatedMedia 在本机附加 Chrome 上不生效）**：本博客主题暗色只有一条
+    `@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#8b949e;--accent:#58a6ff;
+    --border:#30363d;--card-bg:#161b22;--code-bg:#161b22;--header-bg:rgba(13,17,23,.92)}}`（全站 CSS 只有这一个暗色块，
+    其余全靠变量）→ 用 bcdp_js 注入 `<style>` 对 `:root` 覆写同样变量即可等效模拟；文章内自定义 `@media dark`
+    规则（如标签色）也要在注入里补上对应覆盖。**暗色滚动条**：页面未声明 `color-scheme` 时暗色下滚动条仍是白条，
+    文章内 `@media (prefers-color-scheme:dark){:root{color-scheme:dark}}` 即可修（每页生效，无需动全局）。
+  - **论文原图提取（版权合规路径：用户同意用原图+逐图标注出处）**：`pdftoppm -r 200` 整页渲染 →
+    deepseek-flash 定位每图 bbox（放大逐像素量边，一次通过）→ 按 200→目标 DPI 换算坐标用
+    `pdftoppm -f N -l N -r 240 -x -y -W -H` 裁剪（四边留 ~10px）→ deepseek-flash 复核完整/无图注混入。
+    矢量图 240 DPI 足够网页展示（正文列 720px）。deepseek-flash 子 agent 定位时会自己写裁剪文件到工作目录并
+    "擅自重拍/补拍"正确截图（文件名 agentNN_*），属正常行为，产物留在 tmp_* 内即可。
+  - **中文排版三坑**：① 表格单元格中文被拆成"量子比/特"→ `td{word-break:keep-all;line-break:strict}`；
+    ② 目录 `<ol>` 自动序号与条目自带"一、"重复 → 二选一；③ 标题里引号短语被拆行（"量子|优势"）→
+    `.post-title{word-break:keep-all}`（CJK 不断词，短语整体换行，实测折行优美）。
 - **截图**：`CHROME_PATH="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" node scripts/shot.mjs --legacy --url <URL> --out /tmp/x.png --wait 14000 --width 1280 --height 860`
   - 看板娘（dsh-whale-musume）只预载 5 张立绘（~1MB），`--wait 14000` 足够；`--states` 截待机/摸头两态
   - `--dark` 截暗色；`--dsf` 不可靠；**小视口截图不可信**（Chrome 强制最小窗口宽 ~500px，图与布局错位）
@@ -101,6 +120,22 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - [x] 看板娘打磨——2026-10 整体切换为 dsh-whale-musume 后自然解决：气泡自带尾巴；
       移动端经 BLOG PATCH 缩至 70%（140px）；原 Live2D 方案废弃
 - [ ] 未来博文由用户投喂素材，鲸鱼娘按 blog-post skill 全流程处理（含隐藏/草稿档）
+- [x] **FeMoco 量子优势解读博文（2026-11-27 发布）**：
+      解读对象 *Closing the FeMo-Cofactor "Quantum-Advantage" Gap with Exascale Supercomputers*
+      （Shang 等，SC '26，2026 年 ACM Gordon Bell 奖，官方中文译名《利用E级超级计算机弥合铁钼辅基
+      计算中的"量子优势"鸿沟》）。博文 `src/content/posts/论文研读/弥合FeMoco量子优势鸿沟.md`，
+      slug `closing-femoco-quantum-gap`，标题《2026 Gordon Bell 奖解读：超算弥合 FeMoco"量子优势"鸿沟》。
+      **用户审阅过程的重要决定（2026-11-27）**：① 结构由三部分改为四部分——应用用途/计算挑战/技术方法/
+      实验解读（计算挑战专讲"要算什么、现有方法、各自局限"，吸收用户"为什么计算量大/为什么 DFT 不行"的疑问）；
+      ② 用户最初把"关闭差距"否了，定稿用"弥合…鸿沟"（官方译法）；③ 逐轮问答式审阅：用户边读边问概念
+      （FCI 怎么算、[4Fe-4S] 是什么、弱扩展与"只用完整负载"矛盾吗、QiankunNet 输入输出/训练推理、
+      95% 算力为何在推理、耦合含义、训练样本数出处），多数讲解经用户批准整理进正文（名词课堂框/定位句/
+      95% 机理段/512 万样本挪位），DFT-vs-FCI 对照与行列式复习留在聊天不进正文（用户指定）。
+      7 张原图取自 PDF（Fig.1/2/3/4/5/6/8）裁入 `public/assets/femocofactor/`，白底卡片 + 逐图注明
+      「图源：Shang et al., SC '26, © IEEE（原论文 Fig.N）」（用户同意用原图+标出处）。中间产物
+      `tmp_femocofactor/`（页面渲染/裁剪/QA 截图/备选增补草稿 pending-additions.md）。
+      **发布注意（已实测）**：`git add` 必须精确指定路径——工作区有未 ignore 的 `.conda-env/` 历史遗留，
+      勿用 `git add -A`。
 - [x] 隐藏文章导航「隐藏」→ /hidden/ 加密目录页（自动重建）——已上线
 - [x] 英文扁平 slug、404 引导页、giscus、看板娘——均已上线
 - [x] **DFT 教学项目（完结，2026-10-09 → 2026-10-11）**：教用户 DFT 入门以读懂 XLSDFT 论文（SC26 Gordon
