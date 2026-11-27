@@ -62,7 +62,20 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
     `pdftoppm -f N -l N -r 240 -x -y -W -H` 裁剪（四边留 ~10px）→ deepseek-flash 复核完整/无图注混入。
     矢量图 240 DPI 足够网页展示（正文列 720px）。deepseek-flash 子 agent 定位时会自己写裁剪文件到工作目录并
     "擅自重拍/补拍"正确截图（文件名 agentNN_*），属正常行为，产物留在 tmp_* 内即可。
-  - **中文排版三坑**：① 表格单元格中文被拆成"量子比/特"→ `td{word-break:keep-all;line-break:strict}`；
+  - **2026-11 四篇 GB 入围解读项目新增经验（均实测）**：
+    - **子 agent 无法派生 deepseek-flash**：subagent 的 `list_subagent_models` 只有父路由（v4-pro），显式指定 flash 报
+      `child LLM route ... is not allowed for this Session`——视觉核验只能由 lead 层（workflow/subagent 工具）做；
+      writer 侧兜底用无视觉手段：`pdftotext -bbox` 文字坐标 + 手写 PNG 解码器逐像素扫描（配 240DPI 页面渲染逐字节比对）。
+    - **4 个 writer 共享 bcdp 浏览器**：各用独立 space（每次调用带 `space:'gb4-xxx'`）互不干扰；`bcdp_cdp Emulation.setDeviceMetricsOverride`
+      不可靠（被窗口 fit 还原），要在 `bcdp_script` 里 `cdp('Emulation.setDeviceMetricsOverride',…)` 才生效；
+      `bcdp_navigate` 带 `reload:true` 时会忽略 url 参数只刷当前页；`reused:true` 的标签页停留在旧构建 DOM，需 `reload:true` 重载。
+    - **stats 网格坑**：`repeat(auto-fit,minmax(140px,1fr))` 在 720px 正文列里是 **4 列**（5 卡=4+1 落单、6 卡=4+2）——
+      要 3+3/2+2+2 需固定 `repeat(2,1fr)` + `@media(min-width:640px){repeat(3,1fr)}`。
+    - **跨栏宽图破列放大方案被否**：`width:min(1100px,100vw-2rem)+translateX(-50%)` 会让宽图与右下看板娘重叠、且 720px 白卡
+      包不住 1100px 图（暗色出现"阶梯白边"）——跨栏宽图最终用**列内显示 + `<a target="_blank">` 点击看原图**。
+    - **中文排版新招**：`.post-body p{text-wrap:pretty}` 消首段孤行；长中文名词防拆词用 nowrap span 包**整个词**（只包
+      后半截会把断点移到词中间，如"量|子化学"）；锚点遮挡用 `.post-body h2,.post-body section[id]{scroll-margin-top:80px}`。
+  - **中文排版三坑（FeMoco 时期，仍有效）**：① 表格单元格中文被拆成"量子比/特"→ `td{word-break:keep-all;line-break:strict}`；
     ② 目录 `<ol>` 自动序号与条目自带"一、"重复 → 二选一；③ 标题里引号短语被拆行（"量子|优势"）→
     `.post-title{word-break:keep-all}`（CJK 不断词，短语整体换行，实测折行优美）。
 - **截图**：`CHROME_PATH="/mnt/c/Program Files/Google/Chrome/Application/chrome.exe" node scripts/shot.mjs --legacy --url <URL> --out /tmp/x.png --wait 14000 --width 1280 --height 860`
@@ -120,6 +133,17 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - [x] 看板娘打磨——2026-10 整体切换为 dsh-whale-musume 后自然解决：气泡自带尾巴；
       移动端经 BLOG PATCH 缩至 70%（140px）；原 Live2D 方案废弃
 - [ ] 未来博文由用户投喂素材，鲸鱼娘按 blog-post skill 全流程处理（含隐藏/草稿档）
+- [ ] **GB 入围四篇解读（2026-11-27 写毕，待用户审阅后发布）**：SC'26 的 4 篇 2026 ACM Gordon Bell **入围**论文解读博文，
+      由 4 个 v4-pro 写作子 agent 并行撰写 + lead 统筹（用户指定架构："你作为统筹管理这4个agent"，后追加"审阅也要交给
+      4 个子 agent，它们再派生有视觉能力的子 agent"——实测**子 agent 无法派生 deepseek-flash**，视觉核验只能 lead 层做，见三节）。
+      四篇（date=2026-11-27T13:00/14:00/15:00/16:00，分类 论文研读，标题《2026 Gordon Bell 入围解读：…》，AI 声明框统一
+      说明"入围≠获奖，当届获奖为 FeMoco"；入围事实依据：RIKEN/IBM/东京大学官方新闻 + HPCwire + SC26 会议议程页）：
+      ① 银河系逐星模拟（PHEASANT，Hirashima 等）slug `exascale-star-by-star-galaxy`，图 `public/assets/star-by-star-galaxy/`；
+      ② 液态金属聚变包层（NekRS WCLL-TBM，Lan 等）slug `exascale-liquid-metal-fusion-blanket`，图 `public/assets/fusion-blanket/`；
+      ③ 12,000 原子蛋白-配体（Merz/Cleveland Clinic+RIKEN+IBM）slug `crossing-12000-atom-barrier`，图 `public/assets/protein-ligand-12k/`；
+      ④ El Capitan 蛋白质蒸馏（ElMerFold，Dryden/LLNL）slug `exascale-distillation-protein-structure`，图 `public/assets/protein-distillation/`。
+      中间产物 `tmp_gb4/`（paper.txt / pages 240DPI 渲染 / crops / qa 截图）。QA 截图收图必须逐个 ls 核对文件名与时间戳
+      （writer 会产出 `xxx-light-dark-*.png` 之类错误命名）。**发布注意**：同 FeMoco，`git add` 精确路径（.conda-env/ 未 ignore）。
 - [x] **FeMoco 量子优势解读博文（2026-11-27 发布）**：
       解读对象 *Closing the FeMo-Cofactor "Quantum-Advantage" Gap with Exascale Supercomputers*
       （Shang 等，SC '26，2026 年 ACM Gordon Bell 奖，官方中文译名《利用E级超级计算机弥合铁钼辅基
