@@ -133,7 +133,13 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - [x] 看板娘打磨——2026-10 整体切换为 dsh-whale-musume 后自然解决：气泡自带尾巴；
       移动端经 BLOG PATCH 缩至 70%（140px）；原 Live2D 方案废弃
 - [ ] 未来博文由用户投喂素材，鲸鱼娘按 blog-post skill 全流程处理（含隐藏/草稿档）
-- [ ] **GB 入围四篇解读（2026-11-27 写毕，待用户审阅后发布）**：SC'26 的 4 篇 2026 ACM Gordon Bell **入围**论文解读博文，
+- [x] **GB 入围四篇解读（2026-11-27 发布）**：commit `9a89c69`（30 文件：4 博文+26 图），443 SSH 推送成功、Actions 部署后线上四页均 200 且
+      首页收录、深层标记（nowrap/scroll-margin/点击看原图/91.4% 卡）线上复核通过。线上地址：
+      https://nobugeveryday.github.io/exascale-star-by-star-galaxy/ ，
+      https://nobugeveryday.github.io/exascale-liquid-metal-fusion-blanket/ ，
+      https://nobugeveryday.github.io/crossing-12000-atom-barrier/ ，
+      https://nobugeveryday.github.io/exascale-distillation-protein-structure/ 。
+      SC'26 的 4 篇 2026 ACM Gordon Bell **入围**论文解读博文，
       由 4 个 v4-pro 写作子 agent 并行撰写 + lead 统筹（用户指定架构："你作为统筹管理这4个agent"，后追加"审阅也要交给
       4 个子 agent，它们再派生有视觉能力的子 agent"——实测**子 agent 无法派生 deepseek-flash**，视觉核验只能 lead 层做，见三节）。
       四篇（date=2026-11-27T13:00/14:00/15:00/16:00，分类 论文研读，标题《2026 Gordon Bell 入围解读：…》，AI 声明框统一
