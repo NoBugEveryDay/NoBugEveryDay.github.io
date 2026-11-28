@@ -28,3 +28,6 @@ tmp_*
 .DS_Store
 .vscode/
 *.swp
+
+# 项目内临时 conda 环境（DFT 教学等工具链产物，不版本控制）
+.conda-env/
