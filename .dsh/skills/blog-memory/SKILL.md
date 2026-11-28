@@ -29,6 +29,9 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
   （网络抖动时循环重试，通常几分钟内成功）
 - **npm**：环境注入了全局缓存路径（会被文件沙箱拦截），必须用
   `npm_config_cache=/home/orange/blog/.npm-cache npm <命令>`；CI 上无需
+- **git add 坑（2026-11-28 实测）**：全局 gitignore（`~/.config/git/ignore`）含 `.dsh/` 规则，
+  对 `.dsh/` 下已跟踪文件用显式路径 `git add` 会报 "ignored"——skill 文件更新要用 `git add -f <精确路径>`
+  （`git add -A` 不受影响，但发布时仍禁 -A 防 .conda-env/）
 - **文件沙箱**：workspace-write 模式，只能写 /home/orange/blog 下；无 sudo；/mnt/c 只读不可写
 - **HTTPS 出网**：api.github.com、nuget.org 等间歇性超时——API 轮询要带重试；git 走 443 SSH 通道最稳
  - **GitHub 评论回复（2026-11-28 用户开通，方案 B）**：giscus 评论实体 = 仓库 GitHub Discussions（`#️⃣ Comments`
@@ -143,6 +146,25 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 
 ## 六、进行中 / 待办
 
+- [ ] **SC26 通信论文解读 ×16（用户在另一新会话执行，2026-11-28 交接）**：
+      · 素材清单 /home/orange/zotero/sc2026-papers/papers-filtered-comm.md（16 篇，PDF 同目录，均确认在位）；
+      · 用户既定框架：四段结构 ①问题背景 ②现有方法的局限性 ③技术创新点 ④实验解读 + 小结/参考资料；
+      · 流程红线：先只做 012 样稿（slug `microsecond-latency-gpu-collectives`，date 2026-11-29T13:00）→ 用户确认 → 再并行 15 篇
+        （workflow `pipeline()` 扇出 v4-pro writer）→ 全部本地审阅服务器交付 → 用户批准后才 commit/push；
+      · 配图：每篇 2–4 张原图（白底卡片+逐图「图源：…, SC '26, © IEEE（原论文 Fig.N）」）；分类 [论文研读]；
+      · 日期全部 2026-11-29 错峰（13:00 起每 15 分钟）；其余 slug：038 `comm-avoiding-sparse-sketching`、
+        039 `smartreduce-smartnic-switch-allreduce`、040 `distfp-in-network-fp-allreduce`、047 `hccl-mtia-collectives`、
+        054 `sigmatrace-rdma-observability`、055 `long-haul-rdma-collectives`、056 `provisioning-ai-supercomputer-networks`、
+        086 `homomorphic-compression-collectives`、088 `cocodiff-dit-inference-collectives`、089 `spccl-sparsity-aware-collectives`、
+        094 `compression-at-10k-gpu-scale`、095 `railx-hyperscale-network`、097 `decoupled-quantization-gpu-collectives`、
+        111 `ordered-chaos-multipath-balancing`、174 `mpcar-secure-allreduce`；
+      · **环境变更（2026-11-28 实测）**：已在 cordis.patch.yml 追加 id 覆盖行开启 subagent-model-selection-settings
+        （enabled:true，allowedModels=[deepseek-flash, deepseek-v4-pro]；plugin_manager 实测该行 enabled+active）→ **新会话**的
+        子 agent 应可显式派生 flash 孙 agent（写作子 agent 可自行做本论文图提取，lead 只做最终明暗 QA）；
+        **新会话开工第 0 步必须跑嵌套探针验证**，失败则回退 lead 层 workflow+flash 方案（FeMoco/GB4 已验证）；
+      · 旧结论修正：三节与 GB4 条目「子 agent 无法派生 deepseek-flash」仅适用于旧会话（策略未开启/未采样，本会话含其子 agent 不生效）；
+      · 历史残留：~/.dsh/settings.yaml.imported 有旧版 subagent-model-selection（含已下线的 v4-flash/v4-flash-vision-exp），
+        从未生效，可忽略或清理；patch 备份 cordis.patch.yml.bak-20261128。
 - [x] 看板娘打磨——2026-10 整体切换为 dsh-whale-musume 后自然解决：气泡自带尾巴；
       移动端经 BLOG PATCH 缩至 70%（140px）；原 Live2D 方案废弃
 - [ ] 未来博文由用户投喂素材，鲸鱼娘按 blog-post skill 全流程处理（含隐藏/草稿档）
