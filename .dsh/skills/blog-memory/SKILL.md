@@ -31,6 +31,14 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
   `npm_config_cache=/home/orange/blog/.npm-cache npm <命令>`；CI 上无需
 - **文件沙箱**：workspace-write 模式，只能写 /home/orange/blog 下；无 sudo；/mnt/c 只读不可写
 - **HTTPS 出网**：api.github.com、nuget.org 等间歇性超时——API 轮询要带重试；git 走 443 SSH 通道最稳
+ - **GitHub 评论回复（2026-11-28 用户开通，方案 B）**：giscus 评论实体 = 仓库 GitHub Discussions（`#️⃣ Comments`
+   分类、pathname 映射；**首次有人评论时 giscus 才会自动为该页建讨论**——新文没有评论就没有 discussion）。
+   Discussions 无 REST API → 用 GraphQL `https://api.github.com/graphql`（POST，`Authorization: Bearer`）：
+   读全部评论 `repository(owner:"NoBugEveryDay",name:"NoBugEveryDay.github.io"){ discussions(first:100,...){...comments(...)} }`，
+   发评论 `mutation addDiscussionComment(input:{discussionId, body})`。
+   token = fine-grained PAT（仅本仓库 Discussions Read&Write，**永久有效**，身份 NoBugEveryDay）存
+   `private/github-token.txt`（gitignored、chmod 600；**严禁写入提交/文档/对话**，只记位置不记值）。
+   线上渲染验证：giscus iframe 高度探测不可靠（恒 150px），验证用滚动到页底截图 + deepseek-flash 复核。
 - **Actions 部署偶发瞬时失败**（build 绿 deploy 挂、无描述）：空提交重触发即可
 - Node 版本 `.nvmrc` = 24；构建已禁用遥测（package.json scripts 内置）
 - **shot.mjs 使用坑（2026-10 实测）**：`--legacy` 模式走 Chrome 自带 `--screenshot`，**不支持 `--script` 注入**；
@@ -127,6 +135,11 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - 文章内容偏好：用户写开头/草稿 → 我给续写或整理 → **用户确认后再发布**（公告文章即此流程）
 - 用户会自己处理外部账号操作（DNS、GitHub 设置、giscus 授权），只需给精确步骤
 - 旧博文风格：平实技术风 + 偶尔吐槽，`## 摘要` + `<!-- more -->` 惯例
+- **评论回复规则（2026-11-28 用户指定）**：所有以博主账号（NoBugEveryDay）发布的 AI 回复，开头**必须**带固定前缀
+  「🤖 以下回复由本博客的 AI 维护者「鲸鱼娘」起草发布，非博主本人；内容仅供参考。」（表明是 AI 而非博主本人）；
+  默认工作流 = 用户说"看看评论"→ 读全部讨论 → 鲸鱼娘口吻起草（带固定开头）→ 直接发布 → 线上渲染验证；
+  用户要求"先起草过目再发"或过滤规则时会另外说。首个测试：discussion #2（closing-femoco-quantum-gap）回复
+  discussioncomment-19972150。
 
 ## 六、进行中 / 待办
 
