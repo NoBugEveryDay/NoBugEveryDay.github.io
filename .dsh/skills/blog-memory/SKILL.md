@@ -146,25 +146,32 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 
 ## 六、进行中 / 待办
 
-- [ ] **SC26 通信论文解读 ×16（用户在另一新会话执行，2026-11-28 交接）**：
-      · 素材清单 /home/orange/zotero/sc2026-papers/papers-filtered-comm.md（16 篇，PDF 同目录，均确认在位）；
-      · 用户既定框架：四段结构 ①问题背景 ②现有方法的局限性 ③技术创新点 ④实验解读 + 小结/参考资料；
-      · 流程红线：先只做 012 样稿（slug `microsecond-latency-gpu-collectives`，date 2026-11-29T13:00）→ 用户确认 → 再并行 15 篇
-        （workflow `pipeline()` 扇出 v4-pro writer）→ 全部本地审阅服务器交付 → 用户批准后才 commit/push；
-      · 配图：每篇 2–4 张原图（白底卡片+逐图「图源：…, SC '26, © IEEE（原论文 Fig.N）」）；分类 [论文研读]；
-      · 日期全部 2026-11-29 错峰（13:00 起每 15 分钟）；其余 slug：038 `comm-avoiding-sparse-sketching`、
-        039 `smartreduce-smartnic-switch-allreduce`、040 `distfp-in-network-fp-allreduce`、047 `hccl-mtia-collectives`、
-        054 `sigmatrace-rdma-observability`、055 `long-haul-rdma-collectives`、056 `provisioning-ai-supercomputer-networks`、
-        086 `homomorphic-compression-collectives`、088 `cocodiff-dit-inference-collectives`、089 `spccl-sparsity-aware-collectives`、
-        094 `compression-at-10k-gpu-scale`、095 `railx-hyperscale-network`、097 `decoupled-quantization-gpu-collectives`、
-        111 `ordered-chaos-multipath-balancing`、174 `mpcar-secure-allreduce`；
-      · **环境变更（2026-11-28 实测）**：已在 cordis.patch.yml 追加 id 覆盖行开启 subagent-model-selection-settings
-        （enabled:true，allowedModels=[deepseek-flash, deepseek-v4-pro]；plugin_manager 实测该行 enabled+active）→ **新会话**的
-        子 agent 应可显式派生 flash 孙 agent（写作子 agent 可自行做本论文图提取，lead 只做最终明暗 QA）；
-        **新会话开工第 0 步必须跑嵌套探针验证**，失败则回退 lead 层 workflow+flash 方案（FeMoco/GB4 已验证）；
-      · 旧结论修正：三节与 GB4 条目「子 agent 无法派生 deepseek-flash」仅适用于旧会话（策略未开启/未采样，本会话含其子 agent 不生效）；
-      · 历史残留：~/.dsh/settings.yaml.imported 有旧版 subagent-model-selection（含已下线的 v4-flash/v4-flash-vision-exp），
-        从未生效，可忽略或清理；patch 备份 cordis.patch.yml.bak-20261128。
+- [x] **SC26 通信论文解读 ×16（2026-12-04 发布）**：commit `be568f9`（80 文件：16 博文+64 图），
+      443 SSH 推送成功、Actions 部署 success（run 47288965526）、线上 16 页全部 200、首页+page/2 收录。
+      日期 = 批准当天 2026-12-04 错峰 13:00–16:45（每 15 分钟一篇）；分类 [论文研读]；图在 `public/assets/sc26comm/<NNN>/`；
+      中间产物 `tmp_sc26comm/`（paper.txt/页面渲染/裁剪图/QA 截图/装配脚本 assemble_figs.py 与映射 map*.json）。
+      **架构验证（第 0 步探针）**：新会话子 agent **可**显式派生 deepseek-flash 孙 agent（provider:'deepseek-official',
+      model:'deepseek-flash'，孙 agent 名 writer-XXX/agent-N）→ 架构 A 成立：15 个 v4-pro writer 并行（subagent 工具一次性
+      派生，非 workflow），各自派 flash 孙 agent 做本论文图定位/裁剪/复核，lead 只做装配与最终明暗 QA。
+      **本次新经验（均实测）**：
+      ① web-preview 部署静态站：Astro base 不改写主题手动拼的 href/src（文章卡片/导航/文章内 img/看板娘资源全是根路径）→
+        部署后必须对预览目录全量 HTML 补 /preview/<id>/ 前缀（python 正则 `(href|src|action)="/((?:[^"#/]|%..)[^"]*)"` 跳过
+        preview/ 与 // 开头）；Pagefind 搜索在预览内不可用（indexUrl 绑根），可接受；
+      ② 每篇更新预览都要走「改 base→build→cp→恢复 base→build」两遍构建，漏了 base 就样式全丢（012 预览踩过）；
+      ③ 长页分段截图（bcdp）：bcdp_screenshot 无视 Emulation override（截 Chrome 窗口），必须用 bcdp_script 里
+        Playwright page.screenshot({path}) 落盘；Emulation.setDeviceMetricsOverride 跨 bcdp_script 调用会丢（每批截图一个
+        调用内完成）；段间接缝被 sticky 页头遮 ~68px→重叠 ≥100px；页面 lazy 图未进视口不加载→截图前
+        `img.loading='eager'` 并滚底预热；**giscus iframe 懒加载把页高 +219px 且时序不定→footer 段截图先隐藏 .giscus 再滚底**
+        （截图前后 scrollHeight 一致才算稳）；CDP Emulation.setEmulatedMedia 在本链路（Windows Chrome 158 attach）有效，暗色是真媒体查询；
+      ④ writer 批量返工点：<!-- more --> 前必须纯文本（两个 writer 在导语里塞了 span/strong 被返工）；094 篇连续 7 个 agent
+        失败（原因未明，与文件内容无关）→ lead 兜底亲自写草稿（素材齐备时可行）；
+      ⑤ 16 slug 与 URL：`microsecond-latency-gpu-collectives`（Every µs Matters）、`comm-avoiding-sparse-sketching`（038）、
+        `smartreduce-smartnic-switch-allreduce`（039）、`distfp-in-network-fp-allreduce`（040）、`hccl-mtia-collectives`（047）、
+        `sigmatrace-rdma-observability`（054）、`long-haul-rdma-collectives`（055）、`provisioning-ai-supercomputer-networks`（056）、
+        `homomorphic-compression-collectives`（086）、`cocodiff-dit-inference-collectives`（088）、`spccl-sparsity-aware-collectives`（089）、
+        `compression-at-10k-gpu-scale`（094）、`railx-hyperscale-network`（095）、`decoupled-quantization-gpu-collectives`（097）、
+        `ordered-chaos-multipath-balancing`（111）、`mpcar-secure-allreduce`（174），线上
+        https://nobugeveryday.github.io/<slug>/。
 - [x] 看板娘打磨——2026-10 整体切换为 dsh-whale-musume 后自然解决：气泡自带尾巴；
       移动端经 BLOG PATCH 缩至 70%（140px）；原 Live2D 方案废弃
 - [ ] 未来博文由用户投喂素材，鲸鱼娘按 blog-post skill 全流程处理（含隐藏/草稿档）
