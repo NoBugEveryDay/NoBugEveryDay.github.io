@@ -146,6 +146,26 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 
 ## 六、进行中 / 待办
 
+- [x] **SC26 全系统体系结构论文解读 ×9（2026-12-08 发布）**：commit `03d335a`（44 文件：9 博文+35 图），
+      443 SSH 推送成功、Actions 部署 success（run 47975827199）、线上 9 页全部 200、首页第一页全收录。
+      日期 = 批准当天 2026-12-08 错峰 13:00–15:00；分类 [论文研读]；图在 `public/assets/sc26comm/<NNN>/`；
+      中间产物 `tmp_sc26comm/`（paper.txt/页面渲染/裁剪图/QA 截图/类型化模板 v2 + assemble_figs.py）。
+      **类型化弹性框架（用户 2026-12-04 拍板，替代一刀切四段）**：按论文贡献类型选骨架——
+      A 系统/架构设计型=四段（背景/局限/创新/实验，Wafer-Net、eFaaS）；B 测量/表征型=问题与动机/测量对象与方法/关键发现/对实践的启示
+      （**不设"局限性"章**，GPU 故障 133、多租户 141）；C 数据集型=空白与动机/构建方法/内容与规模/验证与典型用法（Frontier 024）；
+      D 评测型=为什么需要评测/评测设计/关键发现/改进建议（LLM 代理 025）；E 观测系统型=观测难题/系统设计与方法/能力演示/局限与代价
+      （因果发现 017、ORCA 023）；F 组织经验型=背景与挑战/组织设计/实践与案例/可迁移经验（El Capitan CoE 026）。外壳（AI 声明框/
+      目录/统计卡/图卡图源/小结/作者与团队/参考资料/CSS 纪律）统一，模板见 `tmp_sc26comm/writer-prompt-template-v2.md`。
+      9 slug：`gpu-faults-cloud-characterization`、`causal-failure-cascade-discovery`、`orca-steerable-observability`、
+      `frontier-job-telemetry-dataset`、`llm-agents-hpc-telemetry-reliability`、`el-capitan-coe-application-readiness`、
+      `multitentancy-ai-training-scalability`（用户指定拼写，非常规 multi-tenancy）、`wafer-net-interconnect`、`efaas-kernel-bypass-serverless`。
+      **本轮新经验（实测）**：
+      ① 批量 8 个 writer 并行起步阶段 7 个同时崩溃（025 存活）——分批 send_message 唤醒可恢复（保留各自上下文），
+        并发高峰是诱因；② **tag 不能含斜杠**：「I/O 遥测」tag 导致 /tags/I/O 遥测/ 路由 `Missing parameter: name` 构建失败，
+        tag 改「IO遥测」；③ 数字+单位/英文标识符在标题与统计卡中被拆行是高频 QA 返工点——nowrap span + stat span word-break:keep-all
+        是标准修法；全角括号跨行会出孤「）」——统计卡文案尽量去掉外层括号；figcaption 孤字用 text-wrap:balance（pretty 对 3 字孤行无效）；
+        ④ 导语/统计卡 pretty 只能缓解孤行，彻底修靠 nowrap 或改文案；⑤ 密码检查的 git grep 输出会混入工作区内容，归因必须直接
+        grep 具体文件（9 篇 md 文本零命中；026 图 1 张 PNG 命中为连续 0x36 巧合字节，同上批，非泄漏）。
 - [x] **SC26 通信论文解读 ×16（2026-12-04 发布）**：commit `be568f9`（80 文件：16 博文+64 图），
       443 SSH 推送成功、Actions 部署 success（run 47288965526）、线上 16 页全部 200、首页+page/2 收录。
       日期 = 批准当天 2026-12-04 错峰 13:00–16:45（每 15 分钟一篇）；分类 [论文研读]；图在 `public/assets/sc26comm/<NNN>/`；
