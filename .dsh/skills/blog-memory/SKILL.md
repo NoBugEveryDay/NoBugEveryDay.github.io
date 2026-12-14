@@ -13,7 +13,7 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 
 - 仓库：`/home/orange/blog`，远程 `NoBugEveryDay/NoBugEveryDay.github.io`（main 分支，**默认分支应为 main**）
 - 站点：https://nobugeveryday.github.io/（Astro 5 + GitHub Pages Actions 自动部署 + Giscus 评论 + Pagefind 搜索）
-- 内容：118 篇公开文章（英文扁平 slug URL）+ about/cv/about-english + 10 篇加密隐藏文章（/h/<token>/）
+- 内容：119 篇公开文章（英文扁平 slug URL）+ about/cv/about-english + 10 篇加密隐藏文章（/h/<token>/）
 - 看板娘：鲸鱼娘（dsh-whale-musume 图片立绘引擎，2026-10 由 Live2D 切换；MIT 许可，vendor 于 public/assets/ 含 4 处 BLOG PATCH，见 public/assets/NOTICE.md）
 - 公告文章：/blog-now-maintained-by-ai/（用户写的开头 + 鲸鱼娘续写，已发布）
 - 旧域名 blog.sysu.tech：**用户已自行通过 DNS 解决跳转**（不再经旧服务器）；旧中文链接无逐篇跳转，由 404 引导页兜底
@@ -96,6 +96,15 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 - **DOM 证据**：`chrome --headless --virtual-time-budget=20000 --dump-dom <url>` 查
   `[data-dsh-whale-root]` 与 `data-dsh-whale-mode="float"`（看板娘已挂载）；
   状态细节用 `scripts/shot.mjs`（CDP 模式）读 `window.__dshWhaleMoeDebug`
+- **bcdp attach 恢复（2026-12 实测）**：Windows 重启后 agent Chrome 没了 → 先经 interop 代跑 bat 重启；
+  但插件探针只探几次就停在旧"unreachable"缓存，不再自动重试 → 直接
+  `curl -s -X POST http://127.0.0.1:30800/bcdp/api/cdp-refresh -H 'content-type: application/json' -d '{}'`
+  强制重探，秒级恢复 attach（bcdp_doctor 看 attach: ready 确认）
+- **locator.screenshot 空白坑**：对懒加载图直接截可能整张空白 → 先 `scrollIntoViewIfNeeded` +
+  `waitForFunction(img.complete && naturalWidth>0)` 再截
+- **PNG 像素自检必须解行滤波**：Chrome 截图 PNG 行用 Sub/Up/Average/Paeth 滤波，不解滤波读出的
+  颜色全是乱码（曾误判"浅色截图是暗色"）；正确解滤波后可用暗像素占比快速自检明暗段图
+  （浅色 <10%、暗色 >70%）。自验脚本在 `tmp_sc26vs/qa/pix3.mjs`
 - 截图后派 deepseek-flash 复核是成熟流程；我自己（默认模型）无视觉能力，别浪费时间
 
 ## 四、约定与红线（违反会出事）
@@ -146,6 +155,15 @@ whenToUse: 会话中首次涉及本博客（/home/orange/blog）的任务前必�
 
 ## 六、进行中 / 待办
 
+- [x] **SC25 虚拟筛选解读（2026-12-14 发布）**：SWDOCKP2《Trillion Ligands per Day: Performance-Portable
+      Virtual Screening via Compound Database Optimization and Multi-Target Docking》（Duan 等，SC '25，ACM）。
+      commit `fdb371d`（5 文件：1 博文+4 图），date=2026-12-14T13:00（批准当天默认规则），
+      slug `swdockp2-trillion-ligand-screening`，Type A 四段骨架，图 `public/assets/sc25swdock/`
+      （Fig.2/10/12/13），中间产物 `tmp_sc26vs/`。线上 https://nobugeveryday.github.io/swdockp2-trillion-ligand-screening/。
+      **注意**：Zotero 文件名可能把标题/会议写错——文件名"140-Trillion Ligands"、实际标题"Trillion Ligands per Day"，
+      且是 **SC'25 而非 SC'26**；发布一律以 PDF 出版信息为准（本例图源行 © ACM）。QA 返工 3 处：
+      图注柱色写反、统计卡拆词（nowrap 内嵌 span 需配 `.xxx-stat span span{display:inline}`）、两处孤行
+      （text-wrap:balance）。
 - [x] **SC26 全系统体系结构论文解读 ×9（2026-12-08 发布）**：commit `03d335a`（44 文件：9 博文+35 图），
       443 SSH 推送成功、Actions 部署 success（run 47975827199）、线上 9 页全部 200、首页第一页全收录。
       日期 = 批准当天 2026-12-08 错峰 13:00–15:00；分类 [论文研读]；图在 `public/assets/sc26comm/<NNN>/`；
